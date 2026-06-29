@@ -6,3 +6,6 @@ COPY index.html /usr/share/nginx/html/index.html
 
 # Exponemos el puerto 80
 EXPOSE 80
+
+# Comando por defecto explícito
+CMD ["nginx", "-g", "daemon off;"]

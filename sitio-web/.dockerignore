@@ -1,0 +1,15 @@
+.git
+.gitignore
+.DS_Store
+*.docx
+*.pdf
+*.txt
+terraform/
+infraestructura/
+documentacion/
+README.md
+buildspec.yml
+rebuild_and_deploy.sh
+deploy.sh
+cleanup.sh
+taskdef.json
