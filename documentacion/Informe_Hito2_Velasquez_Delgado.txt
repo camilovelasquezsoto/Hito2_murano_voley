@@ -1,0 +1,56 @@
+Taller de Ingeniería Informática — FDICI12
+
+UNIVERSIDAD DE LOS LAGOS
+Departamento de Ciencias de la Ingeniería
+Ingeniería Civil en Informática
+
+INFORME PROYECTO FINAL — HITO 2
+Modularización de Infraestructura como Código (IaC) y Ciclo de Vida
+
+Asignatura: Taller de Ingeniería Informática (FDICI12)
+Integrantes: Camilo Velásquez Soto — Samuel Delgado
+Profesor: Francisco Alarcón
+Fecha: 10 de julio de 2026
+
+---
+
+1. Introducción y Arquitectura del Proyecto
+
+El presente informe detalla la reestructuración del aprovisionamiento de infraestructura para el proyecto "Murano Voley" en AWS. A partir del diseño validado en el Hito 1, se ha migrado hacia una arquitectura de código modular que incrementa la mantenibilidad, legibilidad y seguridad del sistema.
+
+La infraestructura lógica permanece alineada con los requisitos del MVP: VPC propia con subredes públicas distribuidas en múltiples zonas de disponibilidad, Application Load Balancer (ALB) como punto único de entrada pública, y el servicio ECS Fargate corriendo contenedores Nginx en una red privada virtual de forma segura y serverless.
+
+2. Modularización del Proyecto Terraform
+
+Siguiendo las mejores prácticas de la comunidad y con el objetivo de estructurar los recursos por capas, la infraestructura se ha dividido en tres módulos lógicos independientes bajo el directorio terraform/modules/:
+
+- Módulo VPC (Red y Seguridad): Encapsula la declaración de la VPC, subredes, tablas de ruteo, Internet Gateway, y los Security Groups del ALB y de ECS. El módulo expone las subredes y los grupos de seguridad necesarios para que los demás módulos interactúen de forma segura.
+- Módulo ALB (Balanceador de Carga): Declara el balanceador de carga público, su Target Group con Health Checks activos y el Listener HTTP en el puerto 80.
+- Módulo ECS (Cómputo, Almacenamiento e IAM): Provisiona el repositorio privado ECR, el clúster ECS, el grupo de logs en CloudWatch, la definición de tarea, el rol de ejecución de tareas de IAM, y el servicio de ECS que asocia los contenedores con el Target Group del ALB.
+
+Esta modularización permite mantener un archivo raíz main.tf extremadamente limpio que actúa puramente como orquestador, facilitando que el código sea reproducible y fácil de mantener en el tiempo.
+
+3. Gestión del Ciclo de Vida del Servicio (Lifecycle Rules)
+
+En entornos de producción, es común que la versión del contenedor de una aplicación se actualice fuera de Terraform (por ejemplo, a través de CodeBuild, Github Actions o flujos de CI/CD externos que registran nuevas Task Definitions en AWS). De igual forma, el recuento deseado de contenedores puede variar en caliente debido a políticas de Auto Scaling.
+
+Para evitar que una posterior ejecución de 'terraform apply' invalide o revierta estos cambios externos, se ha integrado un bloque de ciclo de vida (lifecycle) en la declaración del servicio ECS:
+
+lifecycle {
+  ignore_changes = [
+    task_definition,
+    desired_count
+  ]
+}
+
+Esta regla le indica a Terraform que ignore cualquier diferencia entre el estado local y el estado de AWS en estas dos propiedades, permitiendo que la entrega sea robusta y no requiera intervenciones manuales ni pisado de servicios innecesarios.
+
+4. Evidencias de Validación del Código Modular
+
+A continuación se presentan los registros que demuestran la validez sintáctica de la nueva estructura de módulos:
+
+[ INSERTAR CAPTURA: VALIDACIÓN EXITOSA DE LOS MÓDULOS EN TERRAFORM ]
+
+[ INSERTAR CAPTURA: PLAN DE EJECUCIÓN CON INFRAESTRUCTURA MODULAR ]
+
+[ INSERTAR CAPTURA: BLOQUE DE CÓDIGO LIFECYCLE EN EL SERVICIO ECS ]

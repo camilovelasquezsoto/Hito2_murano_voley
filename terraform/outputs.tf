@@ -1,31 +1,31 @@
-# outputs.tf - Outputs del despliegue de infraestructura
+# outputs.tf - Outputs del despliegue raíz (mapeados desde módulos)
 
 output "vpc_id" {
-  value       = aws_vpc.main.id
+  value       = module.vpc.vpc_id
   description = "ID de la VPC creada."
 }
 
 output "public_subnets" {
-  value       = aws_subnet.public[*].id
+  value       = module.vpc.public_subnet_ids
   description = "IDs de las subredes públicas creadas."
 }
 
 output "ecr_repository_url" {
-  value       = aws_ecr_repository.app.repository_url
+  value       = module.ecs.ecr_repository_url
   description = "URL del repositorio ECR privado."
 }
 
 output "alb_dns_name" {
-  value       = aws_lb.main.dns_name
-  description = "DNS público del Application Load Balancer para acceder a la aplicación."
+  value       = module.alb.alb_dns_name
+  description = "DNS público del Application Load Balancer."
 }
 
 output "ecs_cluster_name" {
-  value       = aws_ecs_cluster.main.name
+  value       = module.ecs.ecs_cluster_name
   description = "Nombre del clúster de ECS."
 }
 
 output "ecs_service_name" {
-  value       = aws_ecs_service.main.name
+  value       = module.ecs.ecs_service_name
   description = "Nombre del servicio de ECS."
 }
